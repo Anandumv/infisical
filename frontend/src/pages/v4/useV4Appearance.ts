@@ -13,7 +13,9 @@ const notify = () => listeners.forEach((listener) => listener());
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key === KEY) listener();
+    if (event.storageArea && event.storageArea !== window.localStorage) return;
+    // localStorage.clear() notifies other tabs with a null key.
+    if (event.key === KEY || event.key === null) listener();
   };
   window.addEventListener("storage", onStorage);
   return () => {
